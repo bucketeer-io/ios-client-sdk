@@ -54,6 +54,21 @@ jobs:
             ${{ runner.os }}-${{ steps.macos-version.outputs.version }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('**/Package.swift', '**/Bucketeer.xcodeproj/project.pbxproj') }}-
             ${{ runner.os }}-${{ steps.macos-version.outputs.version }}-xcode-${{ env.XCODE_VERSION }}-
 
+      # Clang/Swift module caches (PCM) bind to SDK header mtimes on the runner image.
+      # GitHub updates those in place on macos-15, so restored PCMs often break the build.
+      # We still cache DerivedData build products and SPM; only these dirs are omitted.
+      - name: Strip Xcode module caches after restore
+        run: |
+          set -euo pipefail
+          MODULE_CACHE=~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+          SDK_STAT_CACHE=~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex
+          if [[ -d "$MODULE_CACHE" ]] || [[ -d "$SDK_STAT_CACHE" ]]; then
+            rm -rf "$MODULE_CACHE" "$SDK_STAT_CACHE"
+            echo "Removed module and SDK stat caches from restored DerivedData."
+          else
+            echo "No module caches to remove (cache miss or already clean)."
+          fi
+
       - name: Verify iPhone simulators
         run: |
           echo "Available iPhone simulators:"
@@ -75,3 +90,11 @@ jobs:
         run: |
           # Run E2E tests with xcbeautify
           set -o pipefail && make e2e-without-building | xcbeautify --renderer github-actions
+
+      - name: Strip Xcode module caches before cache save
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -rf ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+          rm -rf ~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex
+          echo "Module caches removed so the actions/cache upload keeps incremental build artifacts only."
