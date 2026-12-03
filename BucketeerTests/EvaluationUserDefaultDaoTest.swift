@@ -20,4 +20,12 @@ final class EvaluationUserDefaultDaoTests: XCTestCase {
         XCTAssertEqual(userEvalutionStorage.evaluatedAt, "22334455")
         XCTAssertEqual(userEvalutionStorage.userAttributesUpdated, true)
     }
+
+    func testIgnoresEvaluationsIdSavedByOldVersion() {
+        let defaults = MockDefaults()
+        // The key that older SDK versions used for the evaluations ID
+        defaults.set("old_id", forKey: "bucketeer_user_evaluations_id")
+        let userEvalutionStorage = EvaluationUserDefaultDaoImpl(defaults: defaults)
+        XCTAssertEqual(userEvalutionStorage.currentEvaluationsId, "")
+    }
 }
