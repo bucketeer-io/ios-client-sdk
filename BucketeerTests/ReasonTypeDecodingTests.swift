@@ -61,4 +61,15 @@ class ReasonTypeDecodingTests: XCTestCase {
 
         XCTAssertEqual(decoded, Reason(type: .holdout, ruleId: "", holdoutGroupId: "holdout_group_1"))
     }
+
+    func testDecodeReasonTypeThatIsNotTextThrows() throws {
+        let json = """
+        [
+            7
+        ]
+        """.data(using: .utf8)!
+
+        let decoder = JSONDecoder()
+        XCTAssertThrowsError(try decoder.decode([ReasonType].self, from: json))
+    }
 }
