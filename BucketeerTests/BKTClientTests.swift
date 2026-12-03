@@ -738,5 +738,32 @@ final class BKTClientTests: XCTestCase {
         }
         wait(for: [expectation], timeout: 0.1)
     }
+
+    func testEvaluationDetailsHoldout() {
+        let dataModule = MockDataModule(
+            userHolder: .init(user: .mock1),
+            evaluationStorage: MockEvaluationStorage(
+                userId: User.mock1.id,
+                getByFeatureIdHandler: { featureId in
+                    if (featureId == "holdoutEvaluation") {
+                        return .holdoutEvaluation
+                    }
+                    return nil
+                })
+        )
+        let client = BKTClient(dataModule: dataModule, dispatchQueue: .global())
+        let evaluation = client.evaluationDetails(featureId: "holdoutEvaluation")
+        let expected = BKTEvaluation(
+            id: "holdoutEvaluation:1:user1",
+            featureId: "holdoutEvaluation",
+            featureVersion: 1,
+            userId: User.mock1.id,
+            variationId: "variation holdout",
+            variationName: "variation name holdout",
+            variationValue: "holdout variation value",
+            reason: .holdout
+        )
+        XCTAssertEqual(evaluation, expected)
+    }
 }
 // swiftlint:enable type_body_length file_length

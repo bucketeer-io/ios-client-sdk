@@ -1454,6 +1454,98 @@ class ApiClientTests: XCTestCase {
         }
         wait(for: expectations, timeout: 10)
     }
+
+    func testRegisterEventsHoldoutReason() throws {
+        let expectation = XCTestExpectation()
+        expectation.expectedFulfillmentCount = 2
+
+        let events: [Event] = [.mockEvaluationHoldout]
+        let response = RegisterEventsResponse(errors: [:])
+        let data = try JSONEncoder().encode(response)
+        let apiEndpointURL = URL(string: "https://test.bucketeer.io")!
+        let path = ApiPaths.registerEvents.rawValue
+        let apiKey = "x:api-key"
+        let mockDispatchQueue = DispatchQueue(label: "test.queue")
+
+        let session = MockSession(
+            configuration: .default,
+            requestHandler: { request in
+                XCTAssertEqual(request.url?.path, "/\(path)")
+                let data = request.httpBody ?? Data()
+                let jsonString = String(data: data, encoding: .utf8) ?? ""
+                let expected = """
+{
+  "events" : [
+    {
+      "event" : {
+        "@type" : "type.googleapis.com/bucketeer.event.client.EvaluationEvent",
+        "featureId" : "holdoutEvaluation",
+        "featureVersion" : 1,
+        "metadata" : {
+          "app_version" : "1.2.3",
+          "device_model" : "iPhone14,7",
+          "device_type" : "mobile",
+          "os_version" : "16.0"
+        },
+        "reason" : {
+          "holdoutGroupId" : "holdout_group_1",
+          "ruleId" : "",
+          "type" : "HOLDOUT"
+        },
+        "sdkVersion" : "0.0.1",
+        "sourceId" : 2,
+        "tag" : "tag1",
+        "timestamp" : 1,
+        "user" : {
+          "data" : {
+            "age" : "28"
+          },
+          "id" : "user1"
+        },
+        "userId" : "user1",
+        "variationId" : "variation holdout"
+      },
+      "id" : "evaluation_event_holdout",
+      "type" : 3
+    }
+  ],
+  "sdkVersion" : "0.0.1",
+  "sourceId" : 2
+}
+"""
+                XCTAssertEqual(jsonString, expected)
+                expectation.fulfill()
+            },
+            data: data,
+            response: HTTPURLResponse(
+                url: apiEndpointURL.appendingPathComponent(path),
+                statusCode: 201,
+                httpVersion: nil,
+                headerFields: nil
+            )
+        )
+        let api = ApiClientImpl(
+            apiEndpoint: apiEndpointURL,
+            apiKey: apiKey,
+            featureTag: "tag1",
+            sdkInfo: SDKInfo(sourceId: .ios, sdkVersion: "0.0.1"),
+            session: session,
+            retrier: Retrier(queue: mockDispatchQueue),
+            logger: nil
+        )
+        mockDispatchQueue.async {
+            api.registerEvents(events: events) { result in
+                switch result {
+                case .success(let response):
+                    XCTAssertEqual(response.errors, [:])
+                case .failure(let error):
+                    XCTFail("\(error)")
+                }
+                expectation.fulfill()
+            }
+        }
+        wait(for: [expectation], timeout: 1)
+    }
 }
 
 class ResponseCase {

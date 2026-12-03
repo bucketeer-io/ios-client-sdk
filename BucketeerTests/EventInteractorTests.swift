@@ -776,5 +776,46 @@ final class EventInteractorTests: XCTestCase {
 
         wait(for: [expectation], timeout: 1)
     }
+
+    func testTrackEvaluationEventHoldout() throws {
+        let expectation = XCTestExpectation()
+        expectation.assertForOverFulfill = true
+        let sdkInfo = self.sdkInfoTestSample()
+        let interactor = self.eventInteractor(sdkInfo: sdkInfo)
+        let listener = MockEventUpdateListener { events in
+            XCTAssertEqual(events.count, 1)
+            let expected = Event(
+                id: "id",
+                event: .evaluation(.init(
+                    timestamp: 1,
+                    featureId: Evaluation.holdoutEvaluation.featureId,
+                    featureVersion: Evaluation.holdoutEvaluation.featureVersion,
+                    userId: User.mock1.id,
+                    variationId: Evaluation.holdoutEvaluation.variationId,
+                    user: .mock1,
+                    reason: Reason(type: .holdout, ruleId: "", holdoutGroupId: "holdout_group_1"),
+                    tag: "featureTag1",
+                    sourceId: sdkInfo.sourceId,
+                    sdkVersion: sdkInfo.sdkVersion,
+                    metadata: [
+                        "app_version": "1.2.3",
+                        "os_version": "16.0",
+                        "device_model": "iPhone14,7",
+                        "device_type": "mobile"
+                    ]
+                )),
+                type: .evaluation
+            )
+            XCTAssertEqual(events, [expected])
+            expectation.fulfill()
+        }
+        interactor.set(eventUpdateListener: listener)
+        try interactor.trackEvaluationEvent(
+            featureTag: "featureTag1",
+            user: .mock1,
+            evaluation: .holdoutEvaluation
+        )
+        wait(for: [expectation], timeout: 1)
+    }
 }
 // swiftlint:enable type_body_length file_length

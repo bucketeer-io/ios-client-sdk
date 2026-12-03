@@ -157,4 +157,32 @@ final class EvaluationSQLDaoTests: XCTestCase {
         let expectedEvaluations = try dao.get(userId: userId)
         XCTAssertEqual(expectedEvaluations, [Evaluation.mock2], "expectedEvaluations should not be empty")
     }
+
+    func testGetEvaluationSavedByOldVersion() throws {
+        let db = try SQLite(path: path, logger: nil)
+        let dao = EvaluationSQLDaoImpl(db: db)
+
+        // The JSON saved by SDK versions before `holdoutGroupId` was added to the reason
+        let json = """
+{
+    "id": "feature1:1:user1",
+    "featureId": "feature1",
+    "featureVersion": 1,
+    "userId": "user1",
+    "variationId": "variation1",
+    "variationName": "variation name1",
+    "variationValue": "variation_value1",
+    "reason": {
+        "type": "RULE",
+        "ruleId": "rule1"
+    }
+}
+"""
+        var entity = try EvaluationEntity(model: .mock1)
+        entity.data.value = Data(json.utf8)
+        try db.insert([entity])
+
+        let evaluations = try dao.get(userId: "user1")
+        XCTAssertEqual(evaluations, [Evaluation.mock1])
+    }
 }
