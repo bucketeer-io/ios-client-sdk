@@ -765,5 +765,44 @@ final class BKTClientTests: XCTestCase {
         )
         XCTAssertEqual(evaluation, expected)
     }
+
+    func testEvaluationDetailsUnknownReason() {
+        // A reason this version does not know is read as `errorException`,
+        // which the deprecated `BKTEvaluation.Reason` does not have
+        let unknownReasonEvaluation = Evaluation(
+            id: "unknownReasonEvaluation:1:user1",
+            featureId: "unknownReasonEvaluation",
+            featureVersion: 1,
+            userId: User.mock1.id,
+            variationId: "variation unknown reason",
+            variationName: "variation name unknown reason",
+            variationValue: "unknown reason variation value",
+            reason: .init(type: .errorException, ruleId: "")
+        )
+        let dataModule = MockDataModule(
+            userHolder: .init(user: .mock1),
+            evaluationStorage: MockEvaluationStorage(
+                userId: User.mock1.id,
+                getByFeatureIdHandler: { featureId in
+                    if (featureId == "unknownReasonEvaluation") {
+                        return unknownReasonEvaluation
+                    }
+                    return nil
+                })
+        )
+        let client = BKTClient(dataModule: dataModule, dispatchQueue: .global())
+        let evaluation = client.evaluationDetails(featureId: "unknownReasonEvaluation")
+        let expected = BKTEvaluation(
+            id: "unknownReasonEvaluation:1:user1",
+            featureId: "unknownReasonEvaluation",
+            featureVersion: 1,
+            userId: User.mock1.id,
+            variationId: "variation unknown reason",
+            variationName: "variation name unknown reason",
+            variationValue: "unknown reason variation value",
+            reason: .default
+        )
+        XCTAssertEqual(evaluation, expected)
+    }
 }
 // swiftlint:enable type_body_length file_length
