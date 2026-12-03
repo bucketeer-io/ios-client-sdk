@@ -19,5 +19,6 @@ public struct BKTEvaluation: Equatable {
         case client = "CLIENT"
         case offVariation = "OFF_VARIATION"
         case prerequisite = "PREREQUISITE"
+        case holdout = "HOLDOUT"
     }
 }
