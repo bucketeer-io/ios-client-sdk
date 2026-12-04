@@ -31,18 +31,16 @@ final class E2EHoldoutTests: XCTestCase {
         do {
             let client = try BKTClient.shared
             let details = client.stringVariationDetails(featureId: FEATURE_ID_HOLDOUT, defaultValue: "default")
-            // Temporary: shows the real values on the first run. Replace "TO_FILL" below, then remove these two lines.
-            XCTAssertEqual(details.variationName, "TO_FILL")
-            XCTAssertEqual(details.variationValue, "TO_FILL")
             assertEvaluationDetails(
                 actual: details,
                 expected: .init(
                     featureId: FEATURE_ID_HOLDOUT,
+                    // Not checked by assertEvaluationDetails
                     featureVersion: 0,
                     userId: HOLDOUT_USER_ID,
                     variationId: "ecb67ac0-f868-4f9a-bd76-358ddca513b4",
-                    variationName: "TO_FILL",
-                    variationValue: "TO_FILL",
+                    variationName: "Variation 2",
+                    variationValue: "variation-2",
                     reason: .holdout
                 ))
 
