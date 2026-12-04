@@ -128,4 +128,50 @@ final class EventSQLDaoTests: XCTestCase {
         XCTAssertEqual(events[0], Event.mockGoal1)
         XCTAssertEqual(events[1], Event.mockEvaluation2)
     }
+
+    func testGetEventSavedByOldVersion() throws {
+        let db = try SQLite(path: path, logger: nil)
+        let dao = EventSQLDaoImpl(db: db)
+
+        // The JSON saved by SDK versions before `holdoutGroupId` was added to the reason
+        let json = """
+{
+    "id": "evaluation_event1",
+    "event": {
+        "timestamp": 1,
+        "featureId": "feature1",
+        "featureVersion": 1,
+        "userId": "user1",
+        "variationId": "variation1",
+        "user": {
+            "id": "user1",
+            "data": {
+                "age": "28"
+            }
+        },
+        "reason": {
+            "type": "RULE",
+            "ruleId": "rule1"
+        },
+        "tag": "tag1",
+        "sourceId": 2,
+        "sdkVersion": "0.0.1",
+        "metadata": {
+            "app_version": "1.2.3",
+            "os_version": "16.0",
+            "device_model": "iPhone14,7",
+            "device_type": "mobile"
+        },
+        "protobufType": "type.googleapis.com/bucketeer.event.client.EvaluationEvent"
+    },
+    "type": 3
+}
+"""
+        var entity = try EventEntity(model: .mockEvaluation1)
+        entity.data.value = Data(json.utf8)
+        try db.insert([entity])
+
+        let events = try dao.getEvents()
+        XCTAssertEqual(events, [Event.mockEvaluation1])
+    }
 }

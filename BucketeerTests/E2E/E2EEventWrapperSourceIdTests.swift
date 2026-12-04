@@ -7,7 +7,7 @@ final class E2EEventWrapperSourceIdTests: XCTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        UserDefaults.standard.removeObject(forKey: "bucketeer_user_evaluations_id")
+        UserDefaults.standard.removeObject(forKey: EvaluationUserDefaultsKey.userEvaluationsId.rawValue)
 
         let config = try BKTConfig.e2e(wrapperSdkSourceId: SourceID.flutter, wrapperSdkVersion: "1.2.10")
         let user = try BKTUser.Builder().with(id: USER_ID).build()
@@ -22,7 +22,7 @@ final class E2EEventWrapperSourceIdTests: XCTestCase {
 
         try await BKTClient.shared.flush()
         try BKTClient.destroy()
-        UserDefaults.standard.removeObject(forKey: "bucketeer_user_evaluations_id")
+        UserDefaults.standard.removeObject(forKey: EvaluationUserDefaultsKey.userEvaluationsId.rawValue)
         try FileManager.default.removeItem(at: .database)
     }
 

@@ -24,6 +24,7 @@ public struct BKTEvaluationDetails<T:Equatable>: Equatable {
 
         case offVariation = "OFF_VARIATION"
         case prerequisite = "PREREQUISITE"
+        case holdout = "HOLDOUT"
 
         case errorNoEvaluations = "ERROR_NO_EVALUATIONS"
         case errorFlagNotFound = "ERROR_FLAG_NOT_FOUND"

@@ -12,6 +12,8 @@ enum ReasonType: String, Codable, Hashable {
     case offVariation = "OFF_VARIATION"
     /// Evaluated using a prerequisite.
     case prerequisite = "PREREQUISITE"
+    /// The user is in a holdout group, which is checked before the flag's own settings.
+    case holdout = "HOLDOUT"
     /// Legacy client-side reason type. Previously used when the flag was missing in the cache
     /// and the default value was returned. Deprecated in favor of `errorFlagNotFound`.
     @available(*, deprecated, message: "ReasonType `client` has been deprecated. Use `error` prefixed reason types instead.")

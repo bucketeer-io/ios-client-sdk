@@ -14,6 +14,12 @@ let FEATURE_ID_JSON = "feature-ios-e2e-json"
 let GOAL_ID = "goal-ios-e2e-1"
 let GOAL_VALUE = 1.0
 
+// The holdout group in the e2e environment. It stops on 2030/03/04;
+// after that nobody is held out and the holdout test fails.
+let FEATURE_ID_HOLDOUT = "feature-ios-server-e2e-holdout"
+let HOLDOUT_USER_ID = "bucketeer-ios-holdout-user-id-1"
+let HOLDOUT_GROUP_ID = "887c38d2-6d9b-49a6-af97-2b486893c227"
+
 @available(iOS 13, *)
 extension BKTConfig {
     static func e2e(
