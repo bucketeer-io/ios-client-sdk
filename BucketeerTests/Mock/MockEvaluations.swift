@@ -216,6 +216,22 @@ extension Evaluation {
             ruleId: "rule3"
         )
     )
+
+    /// id: holdoutEvaluation - user: user1, value: string, held out by a holdout group
+    static let holdoutEvaluation = Evaluation(
+        id: "holdoutEvaluation:1:user1",
+        featureId: "holdoutEvaluation",
+        featureVersion: 1,
+        userId: User.mock1.id,
+        variationId: "variation holdout",
+        variationName: "variation name holdout",
+        variationValue: "holdout variation value",
+        reason: .init(
+            type: .holdout,
+            ruleId: "",
+            holdoutGroupId: "holdout_group_1"
+        )
+    )
 }
 
 extension UserEvaluations {
@@ -261,7 +277,7 @@ extension UserEvaluations {
 
     static let mockUserEvaluationsDetails = UserEvaluations(
         id: "user_evaluation_details",
-        evaluations: [.stringEvaluation, .intEvaluation, .boolEvaluation, .doubleEvaluation, .jsonEvaluation, .jsonObjectEvaluation, .jsonArrayEvaluation],
+        evaluations: [.stringEvaluation, .intEvaluation, .boolEvaluation, .doubleEvaluation, .jsonEvaluation, .jsonObjectEvaluation, .jsonArrayEvaluation, .holdoutEvaluation],
         createdAt: "",
         forceUpdate: false,
         archivedFeatureIds: []

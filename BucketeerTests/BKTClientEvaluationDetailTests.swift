@@ -430,6 +430,7 @@ final class BKTClientEvaluationDetailTests: XCTestCase {
             .client,
             .offVariation,
             .prerequisite,
+            .holdout,
             .errorNoEvaluations,
             .errorFlagNotFound,
             .errorWrongType,
@@ -456,6 +457,8 @@ final class BKTClientEvaluationDetailTests: XCTestCase {
                 XCTAssertEqual(converted, .offVariation, "ReasonType.offVariation should convert to BKTEvaluationDetails.Reason.offVariation")
             case .prerequisite:
                 XCTAssertEqual(converted, .prerequisite, "ReasonType.prerequisite should convert to BKTEvaluationDetails.Reason.prerequisite")
+            case .holdout:
+                XCTAssertEqual(converted, .holdout, "ReasonType.holdout should convert to BKTEvaluationDetails.Reason.holdout")
             case .errorNoEvaluations:
                 XCTAssertEqual(converted, .errorNoEvaluations, "ReasonType.errorNoEvaluations should convert to BKTEvaluationDetails.Reason.errorNoEvaluations")
             case .errorFlagNotFound:
@@ -472,6 +475,26 @@ final class BKTClientEvaluationDetailTests: XCTestCase {
                 XCTAssertEqual(converted, .errorCacheNotFound, "ReasonType.errorCacheNotFound should convert to BKTEvaluationDetails.Reason.errorCacheNotFound")
             }
         }
+    }
+
+    func testHoldoutEvaluationDetail() {
+        let client = BKTClient.default!
+
+        let expectedEvaluation = Evaluation.holdoutEvaluation
+        let featureId = expectedEvaluation.featureId
+
+        let actualEvaluation = client.stringVariationDetails(featureId: featureId, defaultValue: "default")
+        XCTAssertEqual(
+            actualEvaluation,
+            BKTEvaluationDetails(
+                featureId: expectedEvaluation.featureId,
+                featureVersion: expectedEvaluation.featureVersion,
+                userId: expectedEvaluation.userId,
+                variationId: expectedEvaluation.variationId,
+                variationName: expectedEvaluation.variationName,
+                variationValue: "holdout variation value",
+                reason: .holdout)
+        )
     }
 }
 // swiftlint:enable type_body_length

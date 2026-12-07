@@ -13,7 +13,12 @@ protocol EvaluationUserDefaultsDao {
 }
 
 enum EvaluationUserDefaultsKey: String {
-    case userEvaluationsId = "bucketeer_user_evaluations_id"
+    // Renamed from "bucketeer_user_evaluations_id". Older SDK versions did not know
+    // the HOLDOUT reason and saved it as ERROR_EXCEPTION without the holdout group ID.
+    // While the saved ID stays the same, the server sends nothing new, so that data
+    // would never be replaced. The new key starts empty, so the first fetch after the
+    // update gets all evaluations again and replaces the old data.
+    case userEvaluationsId = "bucketeer_user_evaluations_id_v2"
     case featureTag = "bucketeer_feature_tag"
     case evaluatedAt = "bucketeer_evaluated_at"
     case userAttributesUpdated = "bucketeer_user_attributes_updated"

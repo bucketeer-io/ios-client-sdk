@@ -348,4 +348,27 @@ extension Event {
         )),
         type: .metrics
     )
+
+    static let mockEvaluationHoldout = Event(
+        id: "evaluation_event_holdout",
+        event: .evaluation(.init(
+            timestamp: 1,
+            featureId: "holdoutEvaluation",
+            featureVersion: 1,
+            userId: User.mock1.id,
+            variationId: "variation holdout",
+            user: .mock1,
+            reason: .init(type: .holdout, ruleId: "", holdoutGroupId: "holdout_group_1"),
+            tag: "tag1",
+            sourceId: .ios,
+            sdkVersion: "0.0.1",
+            metadata: [
+                "app_version": "1.2.3",
+                "os_version": "16.0",
+                "device_model": "iPhone14,7",
+                "device_type": "mobile"
+            ]
+        )),
+        type: .evaluation
+    )
 }
