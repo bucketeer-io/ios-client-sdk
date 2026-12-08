@@ -45,6 +45,10 @@ class ApiClientLatencyTests: XCTestCase {
         )
     }
 
+    /// Checks the iOS clock itself, not SDK code. The SDK measures latency with
+    /// `Date`, so the `getEvaluations` tests below rely on this being true. If
+    /// they fail and this one passes, look at the SDK code first.
+    ///
     /// The clock must move in steps smaller than 1ms. The Node/Android timers
     /// could not satisfy this assertion at all; `Date.timeIntervalSince`
     /// must, because it is sub-microsecond.
