@@ -27,6 +27,9 @@ final class DataModuleImpl: DataModule {
         self.evaluationDao = EvaluationSQLDaoImpl(db: sqlite)
         self.eventSQLDao = EventSQLDaoImpl(db: sqlite)
         self.dispatchQueue = dispatchQueue
+        // Created here, not on first read: the initial fetch (SDK queue) and the app's first
+        // call can read it at the same time, and a lazy property could be created twice.
+        self.userHolder = UserHolder(user: user)
     }
 
     private(set) lazy var clock: Clock = ClockImpl()
@@ -40,7 +43,7 @@ final class DataModuleImpl: DataModule {
         retrier: Retrier(queue: dispatchQueue),
         logger: self.config.logger
     )
-    private(set) lazy var userHolder: UserHolder = UserHolder(user: self.user)
+    let userHolder: UserHolder
     private(set) lazy var defaults: Defaults = UserDefaults.standard
     private(set) lazy var device: Device = DeviceImpl()
     // Evaluation Data Access Layer

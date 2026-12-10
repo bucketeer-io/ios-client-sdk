@@ -1,10 +1,17 @@
 import Foundation
 
 final class UserHolder {
-    private(set) var user: User
+    // Written by updateUserAttributes() on the app's thread and read on the SDK queue to
+    // build requests, so both sides take the lock.
+    private let lock = NSLock()
+    private var _user: User
+
+    var user: User {
+        lock.withLock { _user }
+    }
 
     init(user: User) {
-        self.user = user
+        self._user = user
     }
 
     var userId: String {
@@ -12,8 +19,9 @@ final class UserHolder {
     }
 
     func updateAttributes(updater: (_ previous: [String: String]) -> [String: String]) {
-        let data = self.user.data
-        user.data = updater(data)
+        lock.withLock {
+            _user.data = updater(_user.data)
+        }
     }
 }
 
