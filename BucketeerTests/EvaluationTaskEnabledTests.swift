@@ -113,7 +113,7 @@ final class EvaluationTaskEnabledTests: XCTestCase {
     // With performInitialFetch, the poller is disabled until init completes, so all 4 attempts run cleanly.
     func testNoRequestCancelledErrorDuringInitialization() {
         let completeExpectation = self.expectation(description: "Init completes without cancellation error")
-        completeExpectation.expectedFulfillmentCount = 2 // performInitialFetch completion + client.execute completion
+        completeExpectation.expectedFulfillmentCount = 2 // performInitialFetch completion + finish checking enabled state
         completeExpectation.assertForOverFulfill = true
 
         let dispatchQueue = DispatchQueue(label: "test.init.queue")
@@ -172,8 +172,9 @@ final class EvaluationTaskEnabledTests: XCTestCase {
             XCTAssertEqual(session.requestCount(), 4, "Should attempt exactly 4 times (1 + 3 retries)")
             completeExpectation.fulfill()
 
-            client.execute {
-                // Poller must be enabled after performInitialFetch completes
+            // Polling is enabled on the main queue right after this callback returns,
+            // so check from the main queue to always run after it.
+            DispatchQueue.main.async {
                 self.assertEvaluationTasksEnabled(client, message: "after init")
                 completeExpectation.fulfill()
             }
@@ -226,7 +227,9 @@ final class EvaluationTaskEnabledTests: XCTestCase {
             XCTAssertNil(error)
             postInitExpectation.fulfill()
 
-            client.execute {
+            // Polling is enabled on the main queue right after this callback returns,
+            // so check from the main queue to always run after it.
+            DispatchQueue.main.async {
                 self.assertEvaluationTasksEnabled(client, message: "after successful init")
                 postInitExpectation.fulfill()
             }
@@ -289,7 +292,9 @@ final class EvaluationTaskEnabledTests: XCTestCase {
             XCTAssertNotNil(e, "First request should fail")
             postInitExpectation.fulfill()
 
-            client.execute {
+            // Polling is enabled on the main queue right after this callback returns,
+            // so check from the main queue to always run after it.
+            DispatchQueue.main.async {
                 self.assertEvaluationTasksEnabled(client, message: "even after failed init")
                 postInitExpectation.fulfill()
             }
