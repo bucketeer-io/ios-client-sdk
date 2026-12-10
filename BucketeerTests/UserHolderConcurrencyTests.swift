@@ -11,9 +11,12 @@ final class UserHolderConcurrencyTests: XCTestCase {
         let iterations = 10_000
         let done = expectation(description: "both threads finished")
         done.expectedFulfillmentCount = 2
+        // Both loops wait for this signal, so they start together.
+        let start = DispatchSemaphore(value: 0)
 
         // Plays the app's thread calling updateUserAttributes().
         DispatchQueue(label: "test.app.thread").async {
+            start.wait()
             for i in 0..<iterations {
                 holder.updateAttributes { _ in ["round": "\(i)"] }
             }
@@ -22,6 +25,7 @@ final class UserHolderConcurrencyTests: XCTestCase {
 
         // Plays the SDK queue building a request from the user.
         DispatchQueue(label: "test.sdk.queue").async {
+            start.wait()
             for _ in 0..<iterations {
                 let user = holder.user
                 XCTAssertEqual(user.id, User.mock1.id)
@@ -32,6 +36,8 @@ final class UserHolderConcurrencyTests: XCTestCase {
             }
             done.fulfill()
         }
+        start.signal()
+        start.signal()
 
         wait(for: [done], timeout: 30)
     }
@@ -65,10 +71,10 @@ final class UserHolderConcurrencyTests: XCTestCase {
             start.signal()
             start.signal()
 
-            XCTAssertEqual(group.wait(timeout: .now() + 5), .success, "round \(round)")
-            guard holders.count == 2 else {
-                XCTFail("expected 2 reads in round \(round), got \(holders.count)")
-                continue
+            // On a timeout a worker may still be appending, so stop before reading holders.
+            guard group.wait(timeout: .now() + 5) == .success else {
+                XCTFail("timed out waiting for both reads in round \(round)")
+                return
             }
             XCTAssertTrue(holders[0] === holders[1], "two UserHolder instances in round \(round)")
         }
