@@ -45,22 +45,35 @@ class ApiClientLatencyTests: XCTestCase {
         )
     }
 
-    /// At least one of the samples should be < 1ms. The Node/Android timers
+    /// Checks the iOS clock itself, not SDK code. The SDK measures latency with
+    /// `Date`, so the `getEvaluations` tests below rely on this being true. If
+    /// they fail and this one passes, look at the SDK code first.
+    ///
+    /// The clock must move in steps smaller than 1ms. The Node/Android timers
     /// could not satisfy this assertion at all; `Date.timeIntervalSince`
     /// must, because it is sub-microsecond.
+    ///
+    /// Two reads in a row often return the same time, so each sample waits
+    /// for the clock to move. The smallest of 10 steps is used, so a pause of
+    /// the machine during one sample does not fail the test.
+    ///
+    /// The limit is 0.5ms, not 1ms: `Date` cannot store every time exactly,
+    /// so one step of a millisecond clock can measure just under 1ms.
     func testTimeIntervalSinceHasSubMillisecondResolution() {
-        var sawSubMillisecond = false
-        for _ in 0..<100 {
+        var smallestStep = TimeInterval.greatestFiniteMagnitude
+        for _ in 0..<10 {
             let start = Date()
-            let elapsed = Date().timeIntervalSince(start)
-            if elapsed > 0 && elapsed < 0.001 {
-                sawSubMillisecond = true
-                break
+            var now = Date()
+            while now == start {
+                now = Date()
             }
+            smallestStep = min(smallestStep, now.timeIntervalSince(start))
         }
-        XCTAssertTrue(
-            sawSubMillisecond,
-            "expected at least one Date.timeIntervalSince() sample to measure < 1ms"
+        XCTAssertGreaterThan(smallestStep, 0)
+        XCTAssertLessThan(
+            smallestStep,
+            0.0005,
+            "Date() should move in steps smaller than 1ms, but the smallest step was \(smallestStep)s"
         )
     }
 
