@@ -72,8 +72,15 @@ final class EvaluationTaskEnabledTests: XCTestCase {
         let expectation = self.expectation(description: "Should execute after enabled")
         expectation.expectedFulfillmentCount = 1
 
+        let task = EvaluationForegroundTask(
+            component: component,
+            queue: dispatchQueue,
+            retryPollingInterval: 100,
+            maxRetryCount: 1
+        )
+
         let evaluationInteractor = MockEvaluationInteractor(
-            fetchHandler: { _, _, completion in
+            fetchHandler: { [weak task] _, _, completion in
                 completion?(.success(.init(
                     evaluations: .mock1,
                     userEvaluationsId: "test",
@@ -81,17 +88,13 @@ final class EvaluationTaskEnabledTests: XCTestCase {
                     sizeByte: 100,
                     featureTag: "test"
                 )))
+                // Stop before fulfilling: the poller repeats, so stopping only
+                // after wait() can be too late on a slow machine.
+                task?.stop()
                 expectation.fulfill()
             }
         )
         component.evaluationInteractor = evaluationInteractor
-
-        let task = EvaluationForegroundTask(
-            component: component,
-            queue: dispatchQueue,
-            retryPollingInterval: 100,
-            maxRetryCount: 1
-        )
 
         task.start()
         XCTAssertFalse(task.isTaskEnabled, "Task should be disabled initially")
