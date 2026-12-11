@@ -6,7 +6,6 @@ on:
       - '*.md'
       - '.github/**'
       - Bucketeer/Sources/Internal/Utils/Version.swift
-      - Bucketeer.podspec
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -54,12 +53,22 @@ jobs:
       - name: Lint swift
         run: mint run swiftlint --strict
 
-  lint-pod:
+  # Builds Package.swift, which is what Swift Package Manager users get, for every supported platform.
+  # The other build jobs only cover the iOS Simulator through the XcodeGen project.
+  build-package:
     runs-on: macos-15-xlarge
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ["iOS Simulator", "tvOS Simulator"]
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
-      - name: Lint Pods
-        run: pod lib lint --allow-warnings
+
+      - name: Select Xcode version
+        run: sudo xcode-select -s '/Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer'
+
+      - name: Build Swift package
+        run: xcodebuild build -scheme Bucketeer -destination "generic/platform=${{ matrix.platform }}"
 
   build:
     needs: generate-xcode-project
