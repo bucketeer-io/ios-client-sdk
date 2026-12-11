@@ -60,6 +60,7 @@ class FirstViewController: UIViewController {
                 }
                 DispatchQueue.main.async {
                     self?.addUpdateListener()
+                    self?.refreshFlagValues()
                 }
             }
         } catch {
@@ -107,6 +108,7 @@ class FirstViewController: UIViewController {
                             print("[Bucketeer] OK initialize ------------------")
                         }
                         self.addUpdateListener()
+                        self.refreshFlagValues()
                     }
                 }
             } catch {
