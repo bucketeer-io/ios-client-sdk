@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.4.0](https://github.com/bucketeer-io/ios-client-sdk/compare/v2.3.2...v2.4.0) (2026-12-11)
+
+
+### Features
+
+* add the HOLDOUT evaluation reason ([#152](https://github.com/bucketeer-io/ios-client-sdk/issues/152)) ([4d7b0fa](https://github.com/bucketeer-io/ios-client-sdk/commit/4d7b0fa6f3489b1c5743b31b0edadad288136be4))
+* **example:** add a streaming switch and real-time update demo ([#142](https://github.com/bucketeer-io/ios-client-sdk/issues/142)) ([4a48e64](https://github.com/bucketeer-io/ios-client-sdk/commit/4a48e641fc7abf65daa1fa9fb5dde8777d6b8831))
+* support SSE for update evaluation ([#145](https://github.com/bucketeer-io/ios-client-sdk/issues/145)) ([b52f46c](https://github.com/bucketeer-io/ios-client-sdk/commit/b52f46c187753847287fd0c82ab70514abae4241))
+
+
+### Bug Fixes
+
+* make the user holder safe to use from two threads ([#157](https://github.com/bucketeer-io/ios-client-sdk/issues/157)) ([e43d0a8](https://github.com/bucketeer-io/ios-client-sdk/commit/e43d0a8a0ac5ef5513e582bfc5f464cdb2d7d131))
+* **scheduler:** switch tasks only when the app really leaves or returns ([#141](https://github.com/bucketeer-io/ios-client-sdk/issues/141)) ([2856c5d](https://github.com/bucketeer-io/ios-client-sdk/commit/2856c5d1eceaadaef3036618142e71101bb3eee4))
+
 ## [2.3.2](https://github.com/bucketeer-io/ios-client-sdk/compare/v2.3.1...v2.3.2) (2026-06-18)
 
 
