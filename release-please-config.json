@@ -18,7 +18,6 @@
     ".": {
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
-        "Bucketeer.podspec",
         "Bucketeer/Sources/Internal/Utils/Version.swift"
       ]
     }

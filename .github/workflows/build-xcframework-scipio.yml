@@ -17,7 +17,6 @@ on:
       - '*.md'
       - '.github/**'
       - Bucketeer/Sources/Internal/Utils/Version.swift
-      - Bucketeer.podspec
 
 env:
   XCODE_VERSION: '26.2'
