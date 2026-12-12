@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1](https://github.com/bucketeer-io/ios-client-sdk/compare/v2.4.0...v2.4.1) (2026-12-12)
+
+
+### Miscellaneous
+
+* remove cocoapods support ([#158](https://github.com/bucketeer-io/ios-client-sdk/issues/158)) ([12427b6](https://github.com/bucketeer-io/ios-client-sdk/commit/12427b6e8ab361c7c871793ee5dd34eae77a2f09))
+
 ## [2.4.0](https://github.com/bucketeer-io/ios-client-sdk/compare/v2.3.2...v2.4.0) (2026-12-11)
 
 
