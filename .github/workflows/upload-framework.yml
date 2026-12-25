@@ -16,13 +16,13 @@ jobs:
       MINT_PATH: ${{ github.workspace }}/mint/lib
       MINT_LINK_PATH: ${{ github.workspace }}/mint/bin
     steps:
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Select Xcode version
         run: sudo xcode-select -s '/Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer'
 
       - name: Install bootstrap mint
-        uses: irgaly/setup-mint@99eaad2ad1197ea872390322a47620da2f21fde4 # v1.4.0
+        uses: irgaly/setup-mint@d82f385e689a86ea68f08bb5c3a9821c0373cb52 # v1.9.0
         with:
           bootstrap: true
           use-cache: true
